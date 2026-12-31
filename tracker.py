@@ -248,10 +248,28 @@ def month_view(checkins, resolution, today, year, month):
         print(row)
     print("KEY: |X = Check-In | _ = Freeze | - = Missed | . = Not Tracked|")  
 
+def friendly_report(lines, goals, today):
+    print("GOAL UPDATES: ")
+    rows = report(lines, goals, today)
+    for name, days, longest, current, unit in rows:
+        print(f"{name}: {days} {plural(days, 'days')} done, "
+              f"longest streak {longest} {plural(longest, unit)}, "
+              f"current streak {current} {plural(current, unit)}")
+
+#fixes the singular ones. ex. "1 days" - shouldn't be plural
+def plural(number, unit):
+    if number == 1:
+        return unit.rstrip("s")
+    return unit
+
+
 if __name__ == "__main__":
     # Try your functions here.
     print(CHECKINS[:5])
     print(GOALS)
     print(TODAY)
     print(RAW_LOG[:5])
+    #month view check
     month_view(CHECKINS, "read", TODAY, 2027, 1)
+    #friendly report check
+    friendly_report(RAW_LOG, GOALS, TODAY)
