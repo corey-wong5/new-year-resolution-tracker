@@ -101,8 +101,8 @@ def weekly_streaks(checkins, resolution, per_week, today):
     for day, r in checkins:
         if r == resolution:
             days.add(date.fromisoformat(day))
-        if not days:
-            return(0,0)
+    if not days:
+        return(0,0)
     #create empty dictionary for counts
     counts = {}
     for d in days:
