@@ -237,16 +237,16 @@ def month_view(checkins, resolution, today, year, month):
             d += timedelta(days=1)
 
     print(f"{resolution} - {calendar.month_name[month]} {year}")
-    print("".join(f"{n:<4}" for n in ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"]))
+    print("".join(f"{n:<5}" for n in ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"]))
     for week in calendar.monthcalendar(year, month):
         row = ""
         for day in week:
             if day == 0:
-                row += "    "
+                row += "     "
             else:
-                row += f"{day:>2}{status.get(date(year, month, day), '.')}"
+                row += f"{day:>2}{status.get(date(year, month, day), '.')}  "
         print(row)
-    print("KEY: |X = check-in | _ = freeze | - = missed | . = not tracked|")  
+    print("KEY: |X = Check-In | _ = Freeze | - = Missed | . = Not Tracked|")  
 
 if __name__ == "__main__":
     # Try your functions here.
