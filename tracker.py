@@ -4,7 +4,7 @@
 #
 # My plan:
 #
-
+import calendar
 from datetime import date, timedelta
 
 from data import CHECKINS, GOALS, RAW_LOG, TODAY
@@ -215,6 +215,38 @@ def report(lines, goals, today):
     rows.sort(key=lambda row: (-row[1], row[0]))
     return rows
 
+#added calendar view
+def month_view(checkins, resolution, today, year, month):
+    days = {date.fromisoformat(d) for d, r in checkins if r == resolution}
+    end = date.fromisoformat(today)
+
+    status = {}
+    used = set()
+    if days:
+        d = min(days)
+        while d <= end:
+            if d in days:
+                status[d] = "X"
+            elif d != end:
+                m = (d.year, d.month)
+                if m not in used:
+                    used.add(m)
+                    status[d] = "_"
+                else:
+                    status[d] = "-"
+            d += timedelta(days=1)
+
+    print(f"{resolution} - {calendar.month_name[month]} {year}")
+    print("".join(f"{n:<4}" for n in ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"]))
+    for week in calendar.monthcalendar(year, month):
+        row = ""
+        for day in week:
+            if day == 0:
+                row += "    "
+            else:
+                row += f"{day:>2}{status.get(date(year, month, day), '.')}"
+        print(row)
+    print("KEY: |X = check-in | _ = freeze | - = missed | . = not tracked|")  
 
 if __name__ == "__main__":
     # Try your functions here.
@@ -222,3 +254,4 @@ if __name__ == "__main__":
     print(GOALS)
     print(TODAY)
     print(RAW_LOG[:5])
+    month_view(CHECKINS, "read", TODAY, 2027, 1)
