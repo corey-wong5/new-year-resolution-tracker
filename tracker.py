@@ -180,7 +180,7 @@ def clean_log(lines, goals, today):
         if first == "undo":
             for i in range(len(checkins) -1, -1, -1):
                 if checkins[i][1] == name:
-                    del checkins[1]
+                    del checkins[i]
                     break
             else:
                 bad.append(n)
@@ -213,6 +213,7 @@ def report(lines, goals, today):
         rows.append((name, days, longest, current, unit))
     #sorts the list in place, sorts days most to fewest
     rows.sort(key=lambda row: (-row[1], row[0]))
+    return rows
 
 
 if __name__ == "__main__":
