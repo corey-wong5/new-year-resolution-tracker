@@ -136,13 +136,83 @@ def weekly_streaks(checkins, resolution, per_week, today):
 
 # -------- Level 5 --------
 # Turn the messy log into check ins. Returns (checkins, bad_lines).
+
+#cleans up the entries to help read dates specifically
+def clean_dates(text):
+    try:
+        #separates the text if it is split by "-"
+        if "-" in text:
+            y, m, d = text.split("-")
+        #separates the text if it is split by "/"
+        elif "/" in text:
+            m, d, y = text.split("/")
+        else:
+            return None
+        #year has to have 4 digits
+        if len(y) != 4:
+            return None
+        #builds the real date
+        return date(int(y), int(m), int(d))
+    #catches errors/invalid dates so it doesn't crash
+    except ValueError:
+        return None
+
+
 def clean_log(lines, goals, today):
-    return None
+    end = date.fromisoformat(today)
+    checkins = []
+    bad = []
+    #gives each line with its number
+    for n, line in enumerate(lines, start = 1):
+        #handles capital letters, shoulg give exactly 2 pieces
+        parts = line.lower().split(",")
+        if len(parts) != 2:
+            #records the line number and continues so program goes
+            bad.append(n)
+            continue
+        first = parts[0].strip()
+        name = parts[1].strip()
+        #flags unknown resolutions
+        if name not in goals:
+            bad.append(n)
+            continue
+        #removes a checkin
+        if first == "undo":
+            for i in range(len(checkins) -1, -1, -1):
+                if checkins[i][1] == name:
+                    del checkins[1]
+                    break
+            else:
+                bad.append(n)
+            continue
+        d = clean_dates(first)
+        #flags if no date or if it's in the future
+        if d is None or d > end:
+            bad.append(n)
+            continue
+        #turns date back into iso format
+        checkins.append((d.isoformat(), name))
+    return checkins, bad
+
 
 
 # One row per resolution: (resolution, days, longest, current, unit).
 def report(lines, goals, today):
-    return None
+    checkins, bad = clean_log(lines, goals, today)
+    rows = []
+    #gives each key and value from dictionary
+    for name, goal in goals.items():
+        days = days_done(checkins, name)
+        #checks if goal is a number, and whether it's daily or weekly
+        if isinstance(goal, int):
+            longest, current = weekly_streaks(checkins, name, goal, today)
+            unit = "weeks"
+        else: 
+            longest, current =  freeze_streaks(checkins, name, today)
+            unit = "days"
+        rows.append((name, days, longest, current, unit))
+    #sorts the list in place, sorts days most to fewest
+    rows.sort(key=lambda row: (-row[1], row[0]))
 
 
 if __name__ == "__main__":
